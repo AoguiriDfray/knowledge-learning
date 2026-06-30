@@ -140,3 +140,4 @@ knowledge-learning/
 - Sessions HTTP-only
 - Gestion des rôles (admin/client)
 - Accès au contenu vérifié avant affichage
+# knowledge-learning
