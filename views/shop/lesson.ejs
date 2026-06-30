@@ -1,0 +1,97 @@
+<div class="container">
+  <div class="breadcrumb">
+    <a href="/shop">Boutique</a>
+    <span class="breadcrumb-sep">›</span>
+    <% if (lesson.cursus) { %>
+      <a href="/shop/cursus/<%= lesson.cursus.id %>"><%= lesson.cursus.title %></a>
+    <% } %>
+    <span class="breadcrumb-sep">›</span>
+    <span><%= lesson.title %></span>
+  </div>
+
+  <div class="product-layout">
+
+    <!-- Info principale -->
+    <div>
+      <div class="product-meta">
+        <span class="product-tag">📖 Leçon individuelle</span>
+        <% if (lesson.cursus && lesson.cursus.theme) { %>
+          <span class="product-tag">🎓 <%= lesson.cursus.theme.name %></span>
+        <% } %>
+      </div>
+
+      <h1><%= lesson.title %></h1>
+      <p class="product-description">
+        Cette leçon fait partie du cursus
+        <a href="/shop/cursus/<%= lesson.cursus ? lesson.cursus.id : '#' %>" style="color:var(--primary);font-weight:600;">
+          <%= lesson.cursus ? lesson.cursus.title : '' %>
+        </a>.
+        Vous pouvez l'acheter séparément ou acheter le cursus complet pour accéder à toutes les leçons à prix réduit.
+      </p>
+
+      <div class="section-divider"></div>
+
+      <div style="background:var(--primary-light);border-radius:var(--radius);padding:1.2rem;border:1.5px solid var(--primary)">
+        <p style="font-size:.85rem;color:var(--primary-dark);font-weight:600;margin-bottom:.5rem">💡 Bon à savoir</p>
+        <p style="font-size:.82rem;color:var(--dark-2)">
+          En achetant le <strong>cursus complet</strong>, vous accédez à toutes les leçons pour
+          <strong><%= lesson.cursus ? parseFloat(lesson.cursus.price).toFixed(2) : '?' %> €</strong>
+          au lieu de payer chaque leçon séparément.
+          C'est souvent plus économique !
+        </p>
+        <% if (lesson.cursus) { %>
+          <a href="/shop/cursus/<%= lesson.cursus.id %>" class="btn btn-outline btn-sm" style="margin-top:.8rem;color:var(--primary);border-color:var(--primary)">
+            Voir le cursus complet
+          </a>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Sidebar achat -->
+    <div>
+      <div class="purchase-card">
+        <div class="purchase-card-header">
+          <div class="purchase-label">Leçon seule</div>
+          <div class="purchase-price-big">
+            <%= Math.floor(parseFloat(lesson.price)) %><span class="purchase-cents">,00 €</span>
+          </div>
+        </div>
+
+        <div class="purchase-card-body">
+          <ul class="purchase-includes">
+            <li>Accès immédiat et permanent</li>
+            <li>Contenu vidéo inclus</li>
+            <li>Validation de leçon</li>
+          </ul>
+
+          <% if (!isAuthenticated) { %>
+            <a href="/auth/login" class="btn btn-primary btn-full btn-lg">Se connecter pour acheter</a>
+            <a href="/auth/register" class="btn btn-outline btn-full" style="margin-top:.6rem">Créer un compte</a>
+
+          <% } else if (alreadyPurchased) { %>
+            <div class="validated-badge" style="margin-bottom:1rem">✅ Déjà achetée</div>
+            <a href="/courses/lesson/<%= lesson.id %>" class="btn btn-success btn-full btn-lg">
+              Accéder à la leçon →
+            </a>
+
+          <% } else { %>
+            <div class="stripe-sandbox">
+              <strong>🔒 Paiement sécurisé — Sandbox</strong>
+              <div class="stripe-card-demo">4242 4242 4242 4242</div>
+            </div>
+            <form method="POST" action="/payment/process">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="item_type" value="lesson">
+              <input type="hidden" name="item_id" value="<%= lesson.id %>">
+              <input type="hidden" name="payment_intent_id" value="sandbox_<%= Date.now() %>">
+              <button type="submit" class="btn btn-primary btn-full btn-lg">
+                🛒 Acheter pour <%= parseFloat(lesson.price).toFixed(2) %> €
+              </button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,87 @@
+<!-- Admin Header -->
+<div class="admin-header">
+  <div class="container">
+    <h1>⚙ Administration</h1>
+    <p style="opacity:.7;font-size:.88rem;margin-top:.3rem">Bonjour <%= user.name %> — Tableau de bord</p>
+  </div>
+</div>
+
+<div class="container" style="padding-bottom:3rem">
+
+  <!-- Nav pills -->
+  <div class="admin-nav-pills">
+    <a href="/admin/dashboard" class="admin-pill active">📊 Tableau de bord</a>
+    <a href="/admin/users" class="admin-pill">👥 Utilisateurs</a>
+    <a href="/admin/orders" class="admin-pill">🛒 Commandes</a>
+    <a href="/admin/content" class="admin-pill">📚 Contenu</a>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon blue">👥</div>
+      <div>
+        <div class="stat-num"><%= stats.userCount %></div>
+        <div class="stat-label">Utilisateurs</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">🛒</div>
+      <div>
+        <div class="stat-num"><%= stats.orderCount %></div>
+        <div class="stat-label">Commandes</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple">📚</div>
+      <div>
+        <div class="stat-num"><%= stats.themeCount %></div>
+        <div class="stat-label">Thèmes</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange">🎓</div>
+      <div>
+        <div class="stat-num"><%= stats.cursusCount %></div>
+        <div class="stat-label">Cursus</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent orders -->
+  <div style="background:white;border-radius:var(--radius);border:1.5px solid var(--gray-300);overflow:hidden">
+    <div style="padding:1rem 1.3rem;border-bottom:1px solid var(--gray-300);font-weight:700;color:var(--dark)">
+      🕐 Dernières commandes
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th><th>Client</th><th>Total</th><th>Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (recentOrders.length === 0) { %>
+          <tr><td colspan="4" style="text-align:center;color:var(--gray-600);padding:2rem">Aucune commande</td></tr>
+        <% } %>
+        <% recentOrders.forEach(order => { %>
+          <tr>
+            <td><%= new Date(order.created_at).toLocaleDateString('fr-FR') %></td>
+            <td><%= order.user ? order.user.first_name + ' ' + order.user.last_name : 'N/A' %></td>
+            <td><strong><%= parseFloat(order.total).toFixed(2) %> €</strong></td>
+            <td>
+              <span class="badge <%= order.status === 'completed' ? 'badge-success' : 'badge-warning' %>">
+                <%= order.status %>
+              </span>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <div style="padding:.8rem 1.3rem;background:var(--gray-100);border-top:1px solid var(--gray-300)">
+      <a href="/admin/orders" style="font-size:.82rem;color:var(--primary);font-weight:600">
+        Voir toutes les commandes →
+      </a>
+    </div>
+  </div>
+
+</div>

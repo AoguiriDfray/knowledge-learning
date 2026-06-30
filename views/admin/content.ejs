@@ -1,0 +1,54 @@
+<!-- Admin Header -->
+<div class="admin-header">
+  <div class="container">
+    <h1>⚙ Administration</h1>
+    <p style="opacity:.7;font-size:.88rem;margin-top:.3rem">Gestion du contenu</p>
+  </div>
+</div>
+
+<div class="container" style="padding-bottom:3rem">
+
+  <div class="admin-nav-pills">
+    <a href="/admin/dashboard" class="admin-pill">📊 Tableau de bord</a>
+    <a href="/admin/users" class="admin-pill">👥 Utilisateurs</a>
+    <a href="/admin/orders" class="admin-pill">🛒 Commandes</a>
+    <a href="/admin/content" class="admin-pill active">📚 Contenu</a>
+  </div>
+
+  <% themes.forEach(theme => { %>
+    <div style="background:white;border-radius:var(--radius);border:1.5px solid var(--gray-300);overflow:hidden;margin-bottom:1.5rem">
+      <!-- Theme header -->
+      <div style="background:linear-gradient(135deg,var(--primary),var(--primary-dark));padding:1rem 1.3rem;color:white;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;opacity:.8">Thème</div>
+          <div style="font-weight:700;font-size:1.05rem"><%= theme.name %></div>
+        </div>
+        <span class="badge badge-info" style="background:rgba(255,255,255,.2);color:white">
+          <%= theme.cursus ? theme.cursus.length : 0 %> cursus
+        </span>
+      </div>
+
+      <!-- Cursus list -->
+      <% if (theme.cursus) { theme.cursus.forEach(cursus => { %>
+        <div style="padding:1rem 1.3rem;border-bottom:1px solid var(--gray-300)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.7rem">
+            <div>
+              <span style="font-weight:700;color:var(--dark)"><%= cursus.title %></span>
+              <span class="badge badge-success" style="margin-left:.5rem"><%= parseFloat(cursus.price).toFixed(2) %> €</span>
+            </div>
+            <span style="font-size:.78rem;color:var(--gray-600)"><%= cursus.lessons ? cursus.lessons.length : 0 %> leçon(s)</span>
+          </div>
+          <% if (cursus.lessons) { cursus.lessons.forEach((lesson, i) => { %>
+            <div style="display:flex;align-items:center;gap:.8rem;padding:.4rem .6rem;background:var(--gray-100);border-radius:6px;margin-bottom:.3rem;font-size:.82rem">
+              <span style="color:var(--primary);font-weight:600;min-width:20px"><%= i+1 %>.</span>
+              <span style="flex:1;color:var(--dark-2)"><%= lesson.title %></span>
+              <span style="color:var(--primary);font-weight:600"><%= parseFloat(lesson.price).toFixed(2) %> €</span>
+            </div>
+          <% }) } %>
+        </div>
+      <% }) } %>
+
+    </div>
+  <% }) %>
+
+</div>

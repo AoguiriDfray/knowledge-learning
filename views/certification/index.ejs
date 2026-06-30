@@ -1,0 +1,73 @@
+<!-- Header -->
+<div class="cert-page-header">
+  <div class="container">
+    <h1>🏆 Mes certifications</h1>
+    <p>Vos accomplissements Knowledge Learning</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <% if (certifications.length === 0) { %>
+    <div class="empty-certs">
+      <div class="icon">🎓</div>
+      <h2>Aucune certification encore</h2>
+      <p style="max-width:400px;margin:.5rem auto 1.5rem">
+        Validez toutes les leçons d'un cursus, puis tous les cursus d'un thème pour décrocher votre certification Knowledge Learning !
+      </p>
+      <a href="/courses/dashboard" class="btn btn-primary">Continuer mon apprentissage →</a>
+    </div>
+
+  <% } else { %>
+
+    <div style="margin-bottom:1.5rem">
+      <div class="alert alert-success">
+        🎉 Félicitations ! Vous avez obtenu <strong><%= certifications.length %> certification(s)</strong>. Un vrai expert !
+      </div>
+    </div>
+
+    <div class="certifications-grid">
+      <% certifications.forEach(cert => { %>
+        <div class="cert-card">
+          <div class="cert-stamp">
+            KL<br>CERT
+          </div>
+          <div class="cert-card-header">
+            <div class="cert-medal">🏅</div>
+            <h3>Certification Officielle<br>Knowledge Learning</h3>
+          </div>
+          <div class="cert-card-body">
+            <div class="cert-theme-name"><%= cert.theme ? cert.theme.name : 'N/A' %></div>
+
+            <div class="cert-info-row">
+              <span>👤</span>
+              <span><%= user.name %></span>
+            </div>
+            <div class="cert-info-row">
+              <span>📅</span>
+              <span>
+                Obtenu le <%= new Date(cert.obtained_at).toLocaleDateString('fr-FR', {
+                  day: '2-digit', month: 'long', year: 'numeric'
+                }) %>
+              </span>
+            </div>
+            <div class="cert-info-row">
+              <span>🏫</span>
+              <span>Centre Européen de Formation</span>
+            </div>
+
+            <div style="margin-top:1rem;padding:.7rem;background:#f3e8ff;border-radius:var(--radius-sm);font-size:.78rem;color:#5b21b6;font-weight:500;text-align:center">
+              ✨ Certifié maîtrise complète du thème <strong><%= cert.theme ? cert.theme.name : '' %></strong>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+  <% } %>
+
+  <div style="margin-top:2rem;padding-bottom:3rem">
+    <a href="/courses/dashboard" class="btn btn-ghost">← Mon espace</a>
+  </div>
+
+</div>

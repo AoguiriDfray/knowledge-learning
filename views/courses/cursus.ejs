@@ -1,0 +1,64 @@
+<div class="container" style="padding-bottom:3rem">
+  <div class="breadcrumb">
+    <a href="/courses/dashboard">Mon espace</a>
+    <span class="breadcrumb-sep">›</span>
+    <span><%= cursus.title %></span>
+  </div>
+
+  <!-- Header cursus -->
+  <div style="background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-radius:var(--radius);padding:1.8rem;color:white;margin-bottom:1.8rem">
+    <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;opacity:.8;margin-bottom:.3rem">
+      <%= cursus.theme ? cursus.theme.name : '' %>
+    </div>
+    <h1 style="font-size:1.5rem;font-weight:800;margin-bottom:.8rem"><%= cursus.title %></h1>
+
+    <% if (userCursus.is_validated) { %>
+      <div style="display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.2);padding:.5rem 1rem;border-radius:20px;font-size:.85rem;font-weight:600">
+        🏅 Cursus complété avec succès !
+      </div>
+    <% } else { %>
+      <%
+        const totalLessons = cursus.lessons.length;
+        const validatedCount = validatedLessonIds.filter(id => cursus.lessons.map(l=>l.id).includes(id)).length;
+        const pct = totalLessons > 0 ? Math.round((validatedCount / totalLessons) * 100) : 0;
+      %>
+      <div style="font-size:.82rem;opacity:.85;margin-bottom:.6rem">
+        <%= validatedCount %> / <%= totalLessons %> leçon(s) validée(s)
+      </div>
+      <div style="background:rgba(255,255,255,.25);border-radius:8px;height:8px;overflow:hidden">
+        <div style="width:<%= pct %>%;height:100%;background:white;border-radius:8px;transition:width .6s"></div>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Liste des leçons -->
+  <h2 style="font-size:1rem;font-weight:700;margin-bottom:1rem;color:var(--dark)">📋 Leçons du cursus</h2>
+
+  <% cursus.lessons.forEach((lesson, i) => { %>
+    <%
+      const isValidated = validatedLessonIds.includes(lesson.id);
+    %>
+    <div style="display:flex;align-items:center;gap:1rem;padding:1rem 1.2rem;background:white;border-radius:var(--radius-sm);border:1.5px solid <%= isValidated ? '#6ee7b7' : 'var(--gray-300)' %>;margin-bottom:.6rem;transition:border-color .2s">
+      <!-- Check -->
+      <div style="width:36px;height:36px;border-radius:50%;background:<%= isValidated ? '#d1fae5' : 'var(--primary-light)' %>;display:flex;align-items:center;justify-content:center;font-size:<%= isValidated ? '1rem' : '.75rem' %>;font-weight:700;color:<%= isValidated ? '#065f46' : 'var(--primary)' %>;flex-shrink:0">
+        <%= isValidated ? '✓' : (i+1) %>
+      </div>
+      <!-- Title -->
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:.9rem;color:var(--dark)"><%= lesson.title %></div>
+        <% if (isValidated) { %>
+          <div style="font-size:.75rem;color:var(--success);margin-top:.1rem">✅ Validée</div>
+        <% } %>
+      </div>
+      <!-- CTA -->
+      <a href="/courses/lesson/<%= lesson.id %>"
+         class="btn <%= isValidated ? 'btn-ghost' : 'btn-primary' %> btn-sm">
+        <%= isValidated ? 'Revoir' : 'Accéder →' %>
+      </a>
+    </div>
+  <% }) %>
+
+  <div style="margin-top:1.5rem;display:flex;gap:1rem">
+    <a href="/courses/dashboard" class="btn btn-ghost">← Mon espace</a>
+  </div>
+</div>

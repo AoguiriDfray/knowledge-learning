@@ -1,0 +1,68 @@
+<!-- Admin Header -->
+<div class="admin-header">
+  <div class="container">
+    <h1>⚙ Administration</h1>
+    <p style="opacity:.7;font-size:.88rem;margin-top:.3rem">Gestion des utilisateurs</p>
+  </div>
+</div>
+
+<div class="container" style="padding-bottom:3rem">
+
+  <div class="admin-nav-pills">
+    <a href="/admin/dashboard" class="admin-pill">📊 Tableau de bord</a>
+    <a href="/admin/users" class="admin-pill active">👥 Utilisateurs</a>
+    <a href="/admin/orders" class="admin-pill">🛒 Commandes</a>
+    <a href="/admin/content" class="admin-pill">📚 Contenu</a>
+  </div>
+
+  <div style="background:white;border-radius:var(--radius);border:1.5px solid var(--gray-300);overflow:hidden">
+    <div style="padding:1rem 1.3rem;border-bottom:1px solid var(--gray-300);font-weight:700;color:var(--dark)">
+      👥 Tous les utilisateurs (<%= users.length %>)
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Utilisateur</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Inscrit le</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% users.forEach(u => { %>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:.6rem">
+                <div style="width:32px;height:32px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:.72rem;font-weight:700;flex-shrink:0">
+                  <%= (u.first_name[0] + u.last_name[0]).toUpperCase() %>
+                </div>
+                <span style="font-weight:600"><%= u.first_name %> <%= u.last_name %></span>
+              </div>
+            </td>
+            <td style="color:var(--gray-600)"><%= u.email %></td>
+            <td>
+              <span class="badge <%= u.role && u.role.name === 'admin' ? 'badge-purple' : 'badge-info' %>">
+                <%= u.role ? u.role.name : 'N/A' %>
+              </span>
+            </td>
+            <td>
+              <span class="badge <%= u.is_active ? 'badge-success' : 'badge-warning' %>">
+                <%= u.is_active ? '● Actif' : '○ Inactif' %>
+              </span>
+            </td>
+            <td style="color:var(--gray-600);font-size:.82rem">
+              <%= new Date(u.created_at).toLocaleDateString('fr-FR') %>
+            </td>
+            <td>
+              <form method="POST" action="/admin/users/<%= u.id %>/toggle" style="display:inline">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-sm <%= u.is_active ? 'btn-warning' : 'btn-success' %>"
+                        onclick="return confirm('Confirmer cette action ?')">
+                  <%= u.is_active ? 'Désactiver' : 'Activer' %>
+                </button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+</div>

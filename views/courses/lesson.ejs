@@ -1,0 +1,95 @@
+<div class="container" style="padding-bottom:3rem">
+  <div class="breadcrumb">
+    <a href="/courses/dashboard">Mon espace</a>
+    <span class="breadcrumb-sep">›</span>
+    <% if (lesson.cursus) { %>
+      <a href="/courses/cursus/<%= lesson.cursus.id %>"><%= lesson.cursus.title %></a>
+    <% } %>
+    <span class="breadcrumb-sep">›</span>
+    <span><%= lesson.title %></span>
+  </div>
+
+  <div class="lesson-layout">
+
+    <!-- Contenu principal -->
+    <div>
+      <h1 style="font-size:1.5rem;font-weight:800;color:var(--dark);margin-bottom:1rem"><%= lesson.title %></h1>
+
+      <!-- Vidéo placeholder -->
+      <div class="lesson-video">
+        <div class="lesson-video-icon">▶️</div>
+        <span>Vidéo — <%= lesson.title %></span>
+        <small style="font-size:.75rem;opacity:.5">Intégration vidéo (version bêta)</small>
+      </div>
+
+      <!-- Contenu texte -->
+      <div class="lesson-content-body">
+        <h2>Contenu de la leçon</h2>
+        <p><%= lesson.content || 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.' %></p>
+        <br>
+        <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+        <br>
+        <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p>
+      </div>
+
+      <!-- Validation / Badge -->
+      <% if (userLesson.is_validated) { %>
+        <div class="validated-badge" style="margin-top:1.5rem;font-size:1rem">
+          ✅ Leçon déjà validée — Excellent travail !
+        </div>
+      <% } else { %>
+        <div class="validate-cta">
+          <h3>🎯 Prêt(e) à valider cette leçon ?</h3>
+          <p>Confirmez que vous avez bien suivi le contenu pour progresser dans votre cursus.</p>
+          <form method="POST" action="/courses/lesson/<%= lesson.id %>/validate">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-full" style="background:white;color:var(--success);font-weight:700;font-size:1rem;padding:.9rem;border-radius:8px">
+              ✅ Valider cette leçon
+            </button>
+          </form>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Sidebar : leçons du cursus -->
+    <div>
+      <div class="lesson-sidebar-card">
+        <div class="lesson-sidebar-header">
+          <h4>📚 <%= lesson.cursus ? lesson.cursus.title : 'Cursus' %></h4>
+          <p>Progression du cursus</p>
+        </div>
+        <div class="lesson-sidebar-list">
+          <!-- On récupère les leçons du cursus si disponibles -->
+          <% if (lesson.cursus && lesson.cursus.lessons) { %>
+            <% lesson.cursus.lessons.forEach((l, i) => { %>
+              <%
+                const isCurrent = l.id === lesson.id;
+              %>
+              <a href="/courses/lesson/<%= l.id %>"
+                 class="lesson-sidebar-item <%= isCurrent ? 'active' : '' %>"
+                 style="display:flex;text-decoration:none;">
+                <div class="lesson-check <%= isCurrent ? 'current' : '' %>">
+                  <%= isCurrent ? '→' : (i+1) %>
+                </div>
+                <span style="font-size:.8rem;"><%= l.title %></span>
+              </a>
+            <% }) %>
+          <% } else { %>
+            <div style="padding:.8rem;font-size:.82rem;color:var(--gray-600)">
+              <a href="/courses/cursus/<%= lesson.cursus ? lesson.cursus.id : '#' %>" style="color:var(--primary)">
+                Voir toutes les leçons →
+              </a>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <div style="margin-top:1rem">
+        <a href="/courses/cursus/<%= lesson.cursus ? lesson.cursus.id : '#' %>" class="btn btn-ghost btn-full">
+          ← Retour au cursus
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>

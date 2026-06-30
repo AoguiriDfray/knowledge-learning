@@ -1,0 +1,203 @@
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero-content">
+    <div class="hero-badge">🎓 Plateforme E-learning Certifiante</div>
+    <h1>Apprenez. Progressez.<br><span>Obtenez votre certification.</span></h1>
+    <p>Des formations en ligne conçues par des experts, accessibles à votre rythme, avec certification reconnue à la clé.</p>
+
+    <% if (!isAuthenticated) { %>
+      <a href="/auth/register" class="btn btn-accent btn-lg">Commencer gratuitement →</a>
+    <% } %>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hero-stat-num">4</span>
+        <span class="hero-stat-label">Thèmes</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">5</span>
+        <span class="hero-stat-label">Cursus</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">10</span>
+        <span class="hero-stat-label">Leçons</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">100%</span>
+        <span class="hero-stat-label">En ligne</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEARCH BAR -->
+<div class="container" style="padding-top:2rem;padding-bottom:0">
+  <div class="search-bar-wrap">
+    <div class="search-input-group">
+      <span class="search-icon">🔍</span>
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Rechercher une formation, un thème…"
+        class="search-input"
+        oninput="filterFormations(this.value)"
+        autocomplete="off"
+      >
+      <button class="search-clear" onclick="clearSearch()" id="clearBtn" style="display:none">✕</button>
+    </div>
+    <div id="searchCount" class="search-count" style="display:none"></div>
+  </div>
+</div>
+
+<!-- CATALOGUE -->
+<div class="container" id="catalogueContainer">
+
+  <%
+  const themeIcons = {
+    'Musique':       { icon: '🎵', color: '#7c3aed' },
+    'Informatique':  { icon: '💻', color: '#0074C7' },
+    'Jardinage':     { icon: '🌿', color: '#059669' },
+    'Cuisine':       { icon: '🍳', color: '#ea580c' },
+  };
+  const jokes = {
+    'Cursus d\'initiation à la guitare': {
+      desc: 'Maîtrisez les bases de la guitare, des accords fondamentaux aux gammes essentielles.',
+      joke: '— Pourquoi les guitaristes mettent-ils leurs cheveux devant leur visage ? Pour cacher les frettes ! 🎸'
+    },
+    'Cursus d\'initiation au piano': {
+      desc: 'Découvrez le piano de zéro : lecture de notes, position des mains, premiers morceaux.',
+      joke: '— Pourquoi le piano ne peut pas ouvrir de porte ? Parce qu\'il a toujours ses touches sur lui ! 🎹'
+    },
+    'Cursus d\'initiation au développement web': {
+      desc: 'HTML, CSS et JavaScript pour créer vos premiers sites web professionnels.',
+      joke: '— Pourquoi le développeur a quitté son job ? Il n\'aimait pas le Java-nais… 💻'
+    },
+    'Cursus d\'initiation au jardinage': {
+      desc: 'Apprenez à jardiner avec les outils adaptés et les cycles de la nature.',
+      joke: '— Pourquoi les jardiniers sont-ils de bons musiciens ? Ils savent planter un décor ! 🌱'
+    },
+    'Cursus d\'initiation à la cuisine': {
+      desc: 'Les bases culinaires : modes de cuisson, saveurs, techniques de préparation.',
+      joke: '— Pourquoi le chef porte une toque ? Pour garder ses idées au chaud ! 🍳'
+    },
+    'Cursus d\'initiation à l\'art du dressage culinaire': {
+      desc: 'L\'art de sublimer vos assiettes : harmonie visuelle, couleurs et dressage.',
+      joke: '— Pourquoi le chef a perdu la course ? Il ne savait pas dresser le pas ! 🍽️'
+    },
+  };
+  %>
+
+  <% themes.forEach(theme => { %>
+    <%
+    const ti = themeIcons[theme.name] || { icon: '📚', color: '#0074C7' };
+    %>
+  <section class="shop-section">
+    <div class="section-header">
+      <div class="section-icon" style="background: linear-gradient(135deg, <%= ti.color %>, <%= ti.color %>cc)">
+        <%= ti.icon %>
+      </div>
+      <div>
+        <div class="section-title"><%= theme.name %></div>
+        <div class="section-desc"><%= theme.description || 'Découvrez nos formations' %></div>
+      </div>
+    </div>
+
+    <div class="cursus-grid">
+      <% theme.cursus.forEach(cursus => { %>
+        <% const j = jokes[cursus.title] || { desc: 'Une formation complète et progressive.', joke: '— Le savoir, c\'est le pouvoir ! 💡' }; %>
+        <div class="cursus-card" onclick="window.location='/shop/cursus/<%= cursus.id %>'">
+
+          <!-- Joke tooltip (visible au survol) -->
+          <div class="joke-tooltip">
+            <span class="joke-icon"><%= ti.icon %></span>
+            <div class="joke-desc"><%= j.desc %></div>
+            <div class="joke-punch"><%= j.joke %></div>
+          </div>
+
+          <!-- Card top -->
+          <div class="card-top" style="background: linear-gradient(135deg, <%= ti.color %>, <%= ti.color %>bb)">
+            <div>
+              <div class="card-top-theme"><%= theme.name %></div>
+              <h3><%= cursus.title %></h3>
+            </div>
+            <span class="card-price-badge"><%= parseFloat(cursus.price).toFixed(0) %> €</span>
+          </div>
+
+          <!-- Card body -->
+          <div class="card-body">
+            <div class="card-lessons-count">
+              📖 <%= cursus.lessons ? cursus.lessons.length : 0 %> leçon<%= cursus.lessons && cursus.lessons.length > 1 ? 's' : '' %> incluse<%= cursus.lessons && cursus.lessons.length > 1 ? 's' : '' %>
+            </div>
+            <div class="lesson-list-preview">
+              <% if (cursus.lessons) { cursus.lessons.forEach((lesson, i) => { %>
+                <div class="lesson-preview-item">
+                  <span>Leçon <%= i+1 %> — <%= lesson.title %></span>
+                  <span class="lesson-preview-price"><%= parseFloat(lesson.price).toFixed(0) %> €</span>
+                </div>
+              <% }) } %>
+            </div>
+          </div>
+
+          <!-- Card footer -->
+          <div class="card-footer">
+            <a href="/shop/cursus/<%= cursus.id %>" class="btn btn-ghost btn-sm" onclick="event.stopPropagation()">
+              Voir →
+            </a>
+            <a href="/shop/cursus/<%= cursus.id %>#acheter" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">
+              🛒 Acheter
+            </a>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+  <% }) %>
+
+  <div style="height:3rem"></div>
+</div>
+
+<script>
+function filterFormations(query) {
+  const q = query.trim().toLowerCase();
+  const clearBtn = document.getElementById('clearBtn');
+  const countEl = document.getElementById('searchCount');
+  clearBtn.style.display = q ? 'flex' : 'none';
+
+  const sections = document.querySelectorAll('.shop-section');
+  let totalVisible = 0;
+
+  sections.forEach(section => {
+    const themeTitle = section.querySelector('.section-title')?.textContent.toLowerCase() || '';
+    const cards = section.querySelectorAll('.cursus-card');
+    let sectionVisible = 0;
+
+    cards.forEach(card => {
+      const title = card.querySelector('h3')?.textContent.toLowerCase() || '';
+      const lessons = Array.from(card.querySelectorAll('.lesson-preview-item span:first-child'))
+        .map(el => el.textContent.toLowerCase()).join(' ');
+      const match = !q || title.includes(q) || themeTitle.includes(q) || lessons.includes(q);
+      card.style.display = match ? '' : 'none';
+      if (match) sectionVisible++;
+    });
+
+    section.style.display = sectionVisible > 0 ? '' : 'none';
+    totalVisible += sectionVisible;
+  });
+
+  if (q) {
+    countEl.style.display = 'block';
+    countEl.textContent = totalVisible === 0
+      ? 'Aucune formation trouvée'
+      : `${totalVisible} formation${totalVisible > 1 ? 's' : ''} trouvée${totalVisible > 1 ? 's' : ''}`;
+  } else {
+    countEl.style.display = 'none';
+  }
+}
+
+function clearSearch() {
+  const input = document.getElementById('searchInput');
+  input.value = '';
+  filterFormations('');
+  input.focus();
+}
+</script>

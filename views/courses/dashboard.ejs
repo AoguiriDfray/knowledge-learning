@@ -1,0 +1,107 @@
+<!-- Header -->
+<div class="dashboard-header">
+  <div class="container">
+    <h1>👋 Bonjour, <%= user.name.split(' ')[0] %> !</h1>
+    <p>Votre espace d'apprentissage personnel</p>
+  </div>
+</div>
+
+<div class="container" style="padding-bottom:3rem">
+
+  <% if (userCursus.length === 0 && userLessons.length === 0) { %>
+    <div class="empty-state">
+      <div class="icon">🎒</div>
+      <h2>Aucune formation pour l'instant</h2>
+      <p style="margin:.5rem 0 1.2rem">Explorez le catalogue et commencez votre apprentissage dès aujourd'hui !</p>
+      <a href="/shop" class="btn btn-primary">Découvrir les formations →</a>
+    </div>
+  <% } else { %>
+
+    <!-- Statistiques rapides -->
+    <%
+      const totalCursus = userCursus.length;
+      const validatedCursus = userCursus.filter(uc => uc.is_validated).length;
+    %>
+    <div class="stats-grid" style="margin-bottom:2rem">
+      <div class="stat-card">
+        <div class="stat-icon blue">📚</div>
+        <div>
+          <div class="stat-num"><%= totalCursus %></div>
+          <div class="stat-label">Cursus achetés</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">✅</div>
+        <div>
+          <div class="stat-num"><%= validatedCursus %></div>
+          <div class="stat-label">Cursus complétés</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">🏆</div>
+        <div>
+          <div class="stat-num"><a href="/certifications" style="color:inherit"><%= validatedCursus %></a></div>
+          <div class="stat-label"><a href="/certifications" style="color:var(--gray-600)">Voir certifications</a></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">🎯</div>
+        <div>
+          <div class="stat-num"><%= totalCursus > 0 ? Math.round((validatedCursus/totalCursus)*100) : 0 %>%</div>
+          <div class="stat-label">Progression globale</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mes cursus -->
+    <% if (userCursus.length > 0) { %>
+    <div style="margin-bottom:2rem">
+      <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem;color:var(--dark)">📚 Mes cursus</h2>
+      <div class="dashboard-grid">
+        <% userCursus.forEach(uc => { %>
+          <% if (uc.Cursus) { %>
+            <%
+              // Count validated lessons for this cursus
+              const totalL = uc.Cursus.lessons ? uc.Cursus.lessons.length : 0;
+            %>
+          <div class="dashboard-card">
+            <div class="dashboard-card-header <%= uc.is_validated ? 'validated' : '' %>">
+              <div>
+                <div class="dashboard-card-title"><%= uc.Cursus.title %></div>
+                <div class="progress-mini">
+                  <div class="progress-mini-bar">
+                    <div class="progress-mini-fill" style="width:<%= uc.is_validated ? 100 : 50 %>%"></div>
+                  </div>
+                  <div class="progress-mini-label">
+                    <% if (uc.is_validated) { %>
+                      🎉 Cursus complété !
+                    <% } else { %>
+                      En cours · <%= totalL %> leçon(s)
+                    <% } %>
+                  </div>
+                </div>
+              </div>
+              <% if (uc.is_validated) { %>
+                <span style="font-size:1.5rem">🏅</span>
+              <% } %>
+            </div>
+            <div class="dashboard-card-footer">
+              <a href="/courses/cursus/<%= uc.Cursus.id %>" class="btn btn-primary btn-sm btn-full">
+                <%= uc.is_validated ? 'Revoir le cursus' : 'Continuer →' %>
+              </a>
+            </div>
+          </div>
+          <% } %>
+        <% }) %>
+      </div>
+    </div>
+    <% } %>
+
+  <% } %>
+
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem">
+    <a href="/certifications" class="btn btn-outline">🏆 Mes certifications</a>
+    <a href="/shop" class="btn btn-ghost">🛒 Découvrir plus de formations</a>
+  </div>
+
+</div>

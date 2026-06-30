@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title : 'Knowledge Learning' %></title>
+  <!-- Google Fonts: Poppins + Fira Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <%- typeof style !== 'undefined' ? style : '' %>
+</head>
+<body>
+
+  <!-- ─── Navbar ──────────────────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="container nav-container">
+
+      <a href="/shop" class="nav-brand">
+        <div class="nav-brand-icon">🎓</div>
+        <span>Knowledge Learning</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/shop" <%= typeof currentPath !== 'undefined' && currentPath === '/shop' ? 'class="active"' : '' %>>Boutique</a></li>
+
+        <% if (isAuthenticated) { %>
+          <li><a href="/courses/dashboard">Mon espace</a></li>
+          <li><a href="/certifications">Certifications</a></li>
+
+          <% if (isAdmin) { %>
+            <li><a href="/admin/dashboard" class="nav-badge-admin">⚙ Admin</a></li>
+          <% } %>
+
+          <li>
+            <a href="/auth/logout" class="nav-user-group">
+              <div class="nav-avatar">
+                <%= currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2) %>
+              </div>
+              <span class="nav-user-name"><%= currentUser.name.split(' ')[0] %></span>
+              <span style="color:var(--gray-600);font-size:.75rem;">↗</span>
+            </a>
+          </li>
+        <% } else { %>
+          <li><a href="/auth/login">Connexion</a></li>
+          <li><a href="/auth/register" class="btn btn-primary btn-sm">S'inscrire gratuitement</a></li>
+        <% } %>
+      </ul>
+
+    </div>
+  </nav>
+
+  <!-- ─── Flash messages ──────────────────────────────────────────────────── -->
+  <div class="container flash-container">
+    <% if (success && success.length > 0) { %>
+      <% success.forEach(msg => { %>
+        <div class="alert alert-success"><%= msg %></div>
+      <% }) %>
+    <% } %>
+    <% if (error && error.length > 0) { %>
+      <% error.forEach(msg => { %>
+        <div class="alert alert-danger"><%= msg %></div>
+      <% }) %>
+    <% } %>
+    <% if (info && info.length > 0) { %>
+      <% info.forEach(msg => { %>
+        <div class="alert alert-info"><%= msg %></div>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <!-- ─── Main content ────────────────────────────────────────────────────── -->
+  <main class="main-content">
+    <%- body %>
+  </main>
+
+  <!-- ─── Footer ──────────────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="container">
+      <p><strong>Knowledge Learning</strong> · Centre Européen de Formation · &copy; 2024</p>
+    </div>
+  </footer>
+
+  <script>
+    // Auto-dismiss success/info alerts
+    document.querySelectorAll('.alert-success, .alert-info').forEach(el => {
+      setTimeout(() => {
+        el.style.transition = 'opacity .4s, transform .4s';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 400);
+      }, 4500);
+    });
+  </script>
+  <%- typeof script !== 'undefined' ? script : '' %>
+</body>
+</html>

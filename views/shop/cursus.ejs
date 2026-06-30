@@ -1,0 +1,98 @@
+<div class="container">
+  <div class="breadcrumb">
+    <a href="/shop">Boutique</a>
+    <span class="breadcrumb-sep">›</span>
+    <span><%= cursus.theme ? cursus.theme.name : '' %></span>
+    <span class="breadcrumb-sep">›</span>
+    <span><%= cursus.title %></span>
+  </div>
+
+  <div class="product-layout">
+
+    <!-- Info principale -->
+    <div>
+      <div class="product-meta">
+        <span class="product-tag">📚 <%= cursus.theme ? cursus.theme.name : '' %></span>
+        <span class="product-tag">🎓 Cursus complet</span>
+        <span class="product-tag">📖 <%= cursus.lessons ? cursus.lessons.length : 0 %> leçon(s)</span>
+      </div>
+
+      <h1 class="product-info"><%= cursus.title %></h1>
+      <p class="product-description">
+        Ce cursus complet vous guide pas à pas pour maîtriser les fondamentaux de la discipline.
+        Chaque leçon est conçue pour être suivie dans l'ordre, avec du contenu vidéo et des exercices pratiques.
+        Une fois toutes les leçons validées, le cursus est automatiquement complété et vous rapproche de votre certification.
+      </p>
+
+      <div class="section-divider"></div>
+
+      <!-- Liste des leçons -->
+      <div class="lessons-section">
+        <h3>📋 Contenu du cursus</h3>
+        <% if (cursus.lessons) { cursus.lessons.forEach((lesson, i) => { %>
+          <div class="lesson-row-item">
+            <div class="lesson-num-circle"><%= i+1 %></div>
+            <span class="lesson-row-title"><%= lesson.title %></span>
+            <span class="lesson-row-price"><%= parseFloat(lesson.price).toFixed(2) %> €</span>
+            <a href="/shop/lesson/<%= lesson.id %>" class="btn btn-ghost btn-sm" onclick="event.stopPropagation()">
+              Seule
+            </a>
+          </div>
+        <% }) } %>
+      </div>
+    </div>
+
+    <!-- Sidebar achat -->
+    <div>
+      <div class="purchase-card" id="acheter">
+        <div class="purchase-card-header">
+          <div class="purchase-label">Cursus complet</div>
+          <div class="purchase-price-big">
+            <%= Math.floor(parseFloat(cursus.price)) %><span class="purchase-cents">,00 €</span>
+          </div>
+          <div class="purchase-savings">Économisez en achetant le pack !</div>
+        </div>
+
+        <div class="purchase-card-body">
+          <ul class="purchase-includes">
+            <li>Accès immédiat et permanent</li>
+            <li><%= cursus.lessons ? cursus.lessons.length : 0 %> leçon(s) incluse(s)</li>
+            <li>Validation de chaque leçon</li>
+            <li>Certificat de complétion</li>
+            <li>Contribue à la certification du thème</li>
+          </ul>
+
+          <% if (!isAuthenticated) { %>
+            <p class="purchase-note">Connectez-vous pour acheter</p>
+            <a href="/auth/login" class="btn btn-primary btn-full btn-lg">Se connecter</a>
+            <a href="/auth/register" class="btn btn-outline btn-full" style="margin-top:.6rem">Créer un compte</a>
+
+          <% } else if (alreadyPurchased) { %>
+            <div class="validated-badge" style="margin-bottom:1rem">
+              ✅ Vous avez déjà ce cursus
+            </div>
+            <a href="/courses/cursus/<%= cursus.id %>" class="btn btn-success btn-full btn-lg">
+              Accéder au cursus →
+            </a>
+
+          <% } else { %>
+            <div class="stripe-sandbox">
+              <strong>🔒 Paiement sécurisé — Mode sandbox</strong>
+              <div class="stripe-card-demo">4242 4242 4242 4242 · 12/34 · CVV : 123</div>
+            </div>
+            <form method="POST" action="/payment/process">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="item_type" value="cursus">
+              <input type="hidden" name="item_id" value="<%= cursus.id %>">
+              <input type="hidden" name="payment_intent_id" value="sandbox_<%= Date.now() %>">
+              <button type="submit" class="btn btn-primary btn-full btn-lg">
+                🛒 Acheter pour <%= parseFloat(cursus.price).toFixed(2) %> €
+              </button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
